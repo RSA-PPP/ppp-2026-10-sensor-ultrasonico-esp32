@@ -1,0 +1,44 @@
+# Sistemas Operativos
+Thumbs.db
+ehthumbs.db
+desktop.ini
+.DS_Store
+._*
+
+# IDEs y Editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Python / MicroPython
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+*.egg-info/
+dist/
+build/
+
+# KiCad (temporales y respaldos)
+*-backups/
+*-save.kicad_pcb
+*.bak
+*.bck
+*.kicad_pcb-bak
+*.kicad_sch-bak
+*.kicad_prl
+_autosave-*
+fp-info-cache
+*.lck
+*.000
+*.net
+*.xml
+
+# Logs y temporales generales
+*.log
+*.tmp

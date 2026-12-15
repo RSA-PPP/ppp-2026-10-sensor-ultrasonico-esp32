@@ -1,10 +1,10 @@
 # PLANTILLA OFICIAL DE MEDICION CRUDA ADC - RSA-PPP-2026-10
-# FORMATO_NOMBRE_ARCHIVO: <barrido>_d<distancia_3_digitos>mm.csv
-# EJEMPLO_BARRIDO_5MM: barrido_5mm_250_400mm/b5mm_d250mm.csv  (250 a 400 mm, saltos de 5 mm)
-# EJEMPLO_BARRIDO_1MM: barrido_1mm_250_300mm/b1mm_d251mm.csv  (250 a 300 mm, saltos de 1 mm)
-# NOTA: Reemplazar los valores de metadatos y filas con las capturas reales del ESP32 (minimo 5 disparos: shot_01..shot_05).
+# FORMATO_NOMBRE_ARCHIVO: b1mm_d<distancia_3_digitos>mm.csv
+# CARPETA_DESTINO: barrido_1mm_250_400mm/  (250 a 400 mm, saltos de 1 mm -> 151 archivos)
+# EJEMPLO: barrido_1mm_250_400mm/b1mm_d250mm.csv ... barrido_1mm_250_400mm/b1mm_d400mm.csv
+# NOTA: Los archivos finales se generan con el script oficial de captura (minimo 5 disparos: shot_01..shot_05).
 # codigo_proyecto: RSA-PPP-2026-10
-# barrido: b5mm
+# barrido: b1mm
 # distancia_real_mm: 250.0
 # temperatura_c: 20.50
 # velocidad_sonido_ms: 343.42

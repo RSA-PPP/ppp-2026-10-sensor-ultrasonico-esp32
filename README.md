@@ -30,9 +30,8 @@ Este proyecto aborda la modernización del sistema de medición ultrasónica de 
 ### Entregables de Cierre Vigentes (v1.1 — Plazo: 2026-12-23)
 1. **Scripts de Firmware y Soporte:** Código desarrollado por el practicante en MicroPython para las distintas fases (emisión PWM 40 kHz, lectura `DS18B20`, captura ADC) y scripts de apoyo en Python para PC.
 2. **Esquemático Electrónico en KiCad:** Proyecto completo en `docs/hardware/kicad/` (sin errores ERC + exportación en PDF) documentando la interfaz entre el circuito analógico original / zócalo DIP-28, el acondicionamiento a 3.3V, el `DS18B20` y el `ESP32`.
-3. **Dataset CSV de Muestras Crudas del ADC:** Capturas crudas adquiridas directamente desde el ESP32 en la maqueta RSA bajo dos protocolos:
-   * **Barrido grueso:** 250 mm a 400 mm en pasos de 5 mm (31 posiciones).
-   * **Barrido fino:** 250 mm a 300 mm en pasos de 1 mm (51 posiciones).
+3. **Dataset CSV de Muestras Crudas del ADC:** Capturas crudas adquiridas directamente desde el ESP32 en la maqueta RSA ejecutando el script oficial de captura (provisto por tutoría tras revisar los scripts previos):
+   * **Barrido fino continuo:** 250 mm a 400 mm en pasos de 1 mm (**151 posiciones**, mínimo 5 disparos por punto).
 4. **Gráficas de Validación e Informe Final:** Gráficas generadas a partir de los archivos CSV y memoria técnica final de prácticas preprofesionales.
 
 > 📄 Para consultar las fases originales (1 a 4) y la adenda completa de modificación de alcance (Sección 6), revisa el [Plan de Trabajo Oficial](docs/planificacion.md).
@@ -62,7 +61,7 @@ Este proyecto aborda la modernización del sistema de medición ultrasónica de 
 * **Emisión ultrasónica:** Tren de pulsos PWM a 40 kHz (5–10 ciclos).
 * **Compensación térmica:** Sensor `DS18B20` por bus 1-Wire para cálculo de velocidad del sonido $v(T)$.
 * **Adquisición:** ADC interno del ESP32 (12 bits) capturando la envolvente/señal acondicionada por `TL974`.
-* **Formato del Dataset:** Archivos CSV con metadatos en encabezados `#` y múltiples disparos por columna. Ver especificaciones en [data/raw_samples/README.md](data/raw_samples/README.md) y [PLANTILLA_b5mm_d250mm.csv](data/raw_samples/PLANTILLA_b5mm_d250mm.csv).
+* **Formato del Dataset:** Archivos CSV con metadatos en encabezados `#` y múltiples disparos por columna. Ver especificaciones en [data/raw_samples/README.md](data/raw_samples/README.md) y [PLANTILLA_b1mm_d250mm.csv](data/raw_samples/PLANTILLA_b1mm_d250mm.csv).
 
 ---
 
@@ -77,9 +76,8 @@ ppp-2026-10-sensor-ultrasonico-esp32/
 │   ├── evidence/                        # Gráficas finales generadas desde los CSV y fotos del montaje
 │   └── raw_samples/
 │       ├── README.md                    # Reglas de nomenclatura y formato CSV obligatorio
-│       ├── PLANTILLA_b5mm_d250mm.csv    # Plantilla oficial del formato de mediciones
-│       ├── barrido_5mm_250_400mm/       # 31 archivos CSV (b5mm_d250mm.csv ... b5mm_d400mm.csv)
-│       └── barrido_1mm_250_300mm/       # 51 archivos CSV (b1mm_d250mm.csv ... b1mm_d300mm.csv)
+│       ├── PLANTILLA_b1mm_d250mm.csv    # Plantilla oficial del formato de mediciones
+│       └── barrido_1mm_250_400mm/       # 151 archivos CSV (b1mm_d250mm.csv ... b1mm_d400mm.csv)
 │
 ├── docs/
 │   ├── hardware/

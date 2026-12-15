@@ -3,16 +3,15 @@
 Esta carpeta almacena las **muestras crudas adquiridas directamente desde el ADC del ESP32** en la maqueta de filtraciones de la RSA. Su propósito es permitir el diseño, simulación y validación *offline* de algoritmos DSP sin depender físicamente de la maqueta.
 
 > [!IMPORTANT]
-> **No se incluyen mediciones de osciloscopio.** Todos los archivos deben provenir directamente de la captura digital del ADC del ESP32 y cumplir estrictamente el formato de la plantilla [`PLANTILLA_b5mm_d250mm.csv`](PLANTILLA_b5mm_d250mm.csv).
+> **No se incluyen mediciones de osciloscopio.** Todos los archivos deben generarse con el script oficial de captura (provisto por tutoría tras revisar los scripts previos del practicante) y cumplir estrictamente el formato de la plantilla [`PLANTILLA_b1mm_d250mm.csv`](PLANTILLA_b1mm_d250mm.csv).
 
 ---
 
-## 1. Estructura de Subcarpetas y Barridos Obligatorios
+## 1. Carpeta y Barrido Obligatorio
 
 | Carpeta | Barrido | Rango de Distancias | Incremento | Cantidad de Archivos |
 | :--- | :---: | :---: | :---: | :---: |
-| `barrido_5mm_250_400mm/` | `b5mm` | 250 mm a 400 mm | 5 mm (0.5 cm) | **31 archivos** |
-| `barrido_1mm_250_300mm/` | `b1mm` | 250 mm a 300 mm | 1 mm | **51 archivos** |
+| `barrido_1mm_250_400mm/` | `b1mm` | 250 mm a 400 mm | 1 mm | **151 archivos** |
 
 ---
 
@@ -21,21 +20,15 @@ Esta carpeta almacena las **muestras crudas adquiridas directamente desde el ADC
 El nombre del archivo **no lleva temperatura** (la temperatura exacta se guarda en los metadatos internos del CSV) ni puntos decimales antes de `.csv`:
 
 ```text
-<barrido>_d<distancia_3_digitos>mm.csv
+b1mm_d<distancia_3_digitos>mm.csv
 ```
 
-* **Ejemplos en `barrido_5mm_250_400mm/`:**
-  * `b5mm_d250mm.csv`
-  * `b5mm_d255mm.csv`
-  * `b5mm_d260mm.csv`
-  * ...
-  * `b5mm_d400mm.csv`
-* **Ejemplos en `barrido_1mm_250_300mm/`:**
+* **Ejemplos en `barrido_1mm_250_400mm/`:**
   * `b1mm_d250mm.csv`
   * `b1mm_d251mm.csv`
   * `b1mm_d252mm.csv`
   * ...
-  * `b1mm_d300mm.csv`
+  * `b1mm_d400mm.csv`
 
 ---
 
@@ -49,7 +42,7 @@ Todas las líneas de metadatos comienzan con `# ` para que puedan leerse automá
 | Campo | Unidad / Formato | Descripción |
 | :--- | :--- | :--- |
 | `codigo_proyecto` | Texto | Siempre `RSA-PPP-2026-10` |
-| `barrido` | `b5mm` o `b1mm` | Identificador del barrido |
+| `barrido` | `b1mm` | Identificador del barrido (paso de 1 mm) |
 | `distancia_real_mm` | Número (mm) | Distancia física medida en la maqueta (ej. `250.0`) |
 | `temperatura_c` | Número (°C) | Temperatura leída del sensor `DS18B20` al capturar (ej. `20.50`) |
 | `velocidad_sonido_ms` | Número (m/s) | Velocidad calculada $v(T) = 331.45\sqrt{1 + T/273.15}$ |
@@ -72,6 +65,6 @@ Todas las líneas de metadatos comienzan con `# ` para que puedan leerse automá
 ```python
 import pandas as pd
 
-df = pd.read_csv("data/raw_samples/PLANTILLA_b5mm_d250mm.csv", comment="#")
+df = pd.read_csv("data/raw_samples/PLANTILLA_b1mm_d250mm.csv", comment="#")
 print(df.head())
 ```

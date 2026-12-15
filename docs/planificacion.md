@@ -228,16 +228,14 @@ Las secciones 1 a 5 de este documento se mantienen sin alteraciones para conserv
    * **Entregables:** Proyecto de KiCad limpio (sin errores de verificación eléctrica ERC), archivo esquemático `.kicad_sch` y exportación en formato PDF.
 
 2. **Dataset CSV de Muestras Crudas del ADC del ESP32 y Gráfica de Validación (Sin Osciloscopio):**
-   * **Alcance:** Capturar un conjunto estructurado de señales crudas adquiridas directamente desde el ADC del ESP32 en la maqueta de filtraciones, diseñado para permitir el desarrollo y prueba *offline* de nuevos algoritmos DSP sin depender físicamente de la maqueta.
+   * **Alcance:** Capturar un conjunto estructurado de señales crudas adquiridas directamente desde el ADC del ESP32 en la maqueta de filtraciones, diseñado para permitir el desarrollo y prueba *offline* de nuevos algoritmos DSP sin depender físicamente de la maqueta. El practicante subirá primero sus scripts desarrollados en las fases previas para revisión de configuración, y ejecutará el barrido experimental utilizando el script oficial de captura provisto por tutoría.
    * **Protocolo de barrido obligatorio:**
-     - **Barrido grueso:** Distancias de **250 mm a 400 mm** en incrementos de **5 mm (0.5 cm)** (31 posiciones).
-     - **Barrido fino:** Distancias de **250 mm a 300 mm** en incrementos de **1 mm** (51 posiciones).
-     - **Repeticiones:** Múltiples capturas/disparos consecutivos por cada posición física.
-   * **Estándar de archivos CSV:** Archivos correctamente nombrados y etiquetados de forma automática desde el script de adquisición, incluyendo metadatos mínimos por captura: distancia real de referencia (mm), temperatura leída del `DS18B20` (°C), tiempo/frecuencia real de muestreo del ADC y el vector de muestras crudas del ADC.
-   * **Visualización:** Script de procesamiento/graficación y gráfica(s) final(es) que muestren el comportamiento de las señales crudas capturadas a lo largo de los barridos de distancia.
+     - **Barrido fino continuo:** Distancias de **250 mm a 400 mm** en incrementos de **1 mm** (151 posiciones).
+     - **Repeticiones:** Múltiples capturas/disparos consecutivos por cada posición física (mínimo 5 disparos).
+   * **Estándar de archivos CSV:** Archivos generados automáticamente con nomenclatura `b1mm_d<distancia_3_digitos>mm.csv` (`b1mm_d250mm.csv` a `b1mm_d400mm.csv`), incluyendo metadatos mínimos por captura: distancia real de referencia (mm), temperatura leída del `DS18B20` (°C), tiempo/frecuencia real de muestreo del ADC y el vector de muestras crudas del ADC.
+   * **Visualización:** Gráfica(s) final(es) que muestren el comportamiento de las señales crudas capturadas a lo largo del barrido de distancias.
 
 ### 6.3. Checkpoints Cuantificables de Cierre (Reajuste v1.1)
-- [ ] **CP 5.1:** Proyecto en KiCad entregado con esquemático completo, sin errores ERC y exportado a PDF.
-- [ ] **CP 5.2:** Dataset completo en archivos CSV bien etiquetados cubriendo el barrido de 250 mm a 400 mm (pasos de 5 mm) con múltiples capturas por punto.
-- [ ] **CP 5.3:** Dataset completo en archivos CSV bien etiquetados cubriendo el barrido fino de 250 mm a 300 mm (pasos de 1 mm) con múltiples capturas por punto.
-- [ ] **CP 5.4:** Gráfica(s) generada(s) a partir de los CSV entregados evidenciando consistencia en las señales crudas capturadas y cierre del informe técnico final antes del **23 de diciembre de 2026**.
+- [ ] **CP 5.1:** Scripts desarrollados en fases anteriores subidos al repositorio y esquemático en KiCad entregado completo, sin errores ERC y exportado a PDF.
+- [ ] **CP 5.2:** Dataset completo en archivos CSV bien etiquetados cubriendo el barrido de **250 mm a 400 mm en pasos de 1 mm** (151 archivos) con múltiples capturas por punto.
+- [ ] **CP 5.3:** Gráfica(s) generada(s) a partir de los CSV entregados evidenciando consistencia en las señales crudas capturadas y cierre del informe técnico final antes del **23 de diciembre de 2026**.

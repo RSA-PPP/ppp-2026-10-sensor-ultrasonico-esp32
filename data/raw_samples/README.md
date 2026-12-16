@@ -1,9 +1,9 @@
 # Guía de Formato y Nomenclatura del Dataset CSV (`raw_samples/`)
 
-Esta carpeta almacena las **muestras crudas adquiridas directamente desde el ADC del ESP32** en la maqueta de filtraciones de la RSA. Su propósito es permitir el diseño, simulación y validación *offline* de algoritmos DSP sin depender físicamente de la maqueta.
+Esta carpeta almacena las **muestras crudas adquiridas directamente desde el ADC DMA del ESP32-S3** en la maqueta de filtraciones de la RSA. Su propósito es permitir el diseño, simulación y validación *offline* de algoritmos DSP sin depender físicamente de la maqueta.
 
 > [!IMPORTANT]
-> **No se incluyen mediciones de osciloscopio.** Todos los archivos deben generarse con el script oficial de captura (provisto por tutoría tras revisar los scripts previos del practicante) y cumplir estrictamente el formato de la plantilla [`PLANTILLA_b1mm_d250mm.csv`](PLANTILLA_b1mm_d250mm.csv).
+> **No se incluyen mediciones de osciloscopio.** Todos los archivos deben generarse ejecutando el script oficial [`python/capturar_barrido.py`](../../python/capturar_barrido.py) junto con el firmware [`firmware/tests/captura_raw_adc/`](../../firmware/tests/captura_raw_adc/), cumpliendo exactamente el formato de [`PLANTILLA_b1mm_d250mm.csv`](PLANTILLA_b1mm_d250mm.csv).
 
 ---
 
@@ -37,7 +37,7 @@ b1mm_d<distancia_3_digitos>mm.csv
 Cada archivo CSV tiene **dos partes**:
 
 ### A. Encabezado de Metadatos (líneas comentadas con `#`)
-Todas las líneas de metadatos comienzan con `# ` para que puedan leerse automáticamente o ignorarse fácilmente con `pandas.read_csv(ruta, comment='#')`:
+Todas las líneas de metadatos comienzan con `# ` para poder leerse automáticamente o ignorarse fácilmente con `pandas.read_csv(ruta, comment='#')` o el módulo `csv` estándar:
 
 | Campo | Unidad / Formato | Descripción |
 | :--- | :--- | :--- |
@@ -46,22 +46,32 @@ Todas las líneas de metadatos comienzan con `# ` para que puedan leerse automá
 | `distancia_real_mm` | Número (mm) | Distancia física medida en la maqueta (ej. `250.0`) |
 | `temperatura_c` | Número (°C) | Temperatura leída del sensor `DS18B20` al capturar (ej. `20.50`) |
 | `velocidad_sonido_ms` | Número (m/s) | Velocidad calculada $v(T) = 331.45\sqrt{1 + T/273.15}$ |
-| `fs_real_hz` | Número (Hz) | Frecuencia real de muestreo del ADC medida en el ESP32 |
-| `dt_us` | Número (µs) | Periodo real entre muestras ($10^6 / f_s$) |
-| `num_muestras` | Entero | Cantidad total de muestras por disparo |
-| `num_disparos` | Entero | Cantidad de disparos consecutivos guardados (mínimo 5) |
-| `adc_resolucion_bits` | Entero | Resolución del ADC del ESP32 (por defecto `12`, rango 0–4095) |
+| `fs_real_hz` | Entero (Hz) | Frecuencia de muestreo del ADC DMA (`80000` Hz en ESP32-S3) |
+| `dt_us` | Número (µs) | Periodo entre muestras ($10^6 / f_s = 12.500\text{ }\mu\text{s}$) |
+| `tx_hz` | Entero (Hz) | Frecuencia de la portadora ultrasónica (`40000` Hz) |
+| `tx_cycles` | Entero | Número de ciclos emitidos en la ráfaga TX (por defecto `5`) |
+| `num_muestras` | Entero | Cantidad total de muestras por disparo (`400`, ventana de `5.0 ms`) |
+| `num_disparos` | Entero | Cantidad de disparos consecutivos guardados (por defecto `10`) |
+| `adc_resolucion_bits` | Entero | Resolución del ADC del ESP32-S3 (`12`, rango `0..4095`) |
 | `fecha_hora` | ISO 8601 | Fecha y hora de captura (ej. `2026-12-18T10:30:00`) |
 
 ### B. Tabla de Datos (separada por comas `,`)
-* **`sample_idx`**: Índice entero de la muestra (`0`, `1`, `2`, ..., `N-1`).
+* **`sample_idx`**: Índice entero de la muestra (`0`, `1`, ..., `399`).
 * **`time_us`**: Tiempo transcurrido en microsegundos desde el inicio de la captura (`sample_idx * dt_us`).
-* **`shot_01`, `shot_02`, ..., `shot_05`** *(o hasta `shot_10`)*: Valor entero crudo entregado por el ADC del ESP32 en cada disparo consecutivo realizado en la misma posición física.
+* **`shot_01` .. `shot_10`**: Valor entero crudo entregado por el ADC del ESP32-S3 (`0..4095`) en cada disparo consecutivo realizado en la misma posición física.
 
 ---
 
-## 4. Ejemplo de Lectura en Python
+## 4. Ejecución de la Captura y Lectura Rápida
 
+### Captura automatizada (para el practicante)
+```powershell
+pip install -r python/requirements.txt
+python python/capturar_barrido.py --port COM5
+```
+*(El script detecta los archivos ya guardados y reanuda automáticamente desde la siguiente distancia faltante).*
+
+### Ejemplo básico de lectura en Python
 ```python
 import pandas as pd
 

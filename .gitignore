@@ -24,6 +24,9 @@ env/
 dist/
 build/
 
+# PlatformIO
+.pio/
+
 # KiCad (temporales y respaldos)
 *-backups/
 *-save.kicad_pcb

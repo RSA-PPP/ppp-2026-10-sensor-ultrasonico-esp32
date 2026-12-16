@@ -2,7 +2,13 @@
 #include <OneWire.h>
 #include <DallasTemperature.h>
 #include "driver/ledc.h"
+#if __has_include("esp_adc/adc_continuous.h")
+#define USE_ADC_CONTINUOUS_V2 1
+#include "esp_adc/adc_continuous.h"
+#else
+#define USE_ADC_CONTINUOUS_V2 0
 #include "driver/adc.h"
+#endif
 #include "esp_rom_sys.h"
 #include <math.h>
 #include <stdlib.h>
@@ -67,6 +73,48 @@ void transmitBurst(uint8_t txCycles) {
 }
 
 bool captureRawShot(uint8_t txCycles, uint16_t *outSamples, int expectedSamples) {
+    static uint8_t dmaData[TRACE_DMA_BYTES];
+    uint32_t bytesRead = 0;
+
+#if USE_ADC_CONTINUOUS_V2
+    adc_continuous_handle_t handle = nullptr;
+    adc_continuous_handle_cfg_t hdlCfg = {};
+    hdlCfg.max_store_buf_size = TRACE_DMA_BYTES;
+    hdlCfg.conv_frame_size = 128;  // 32 muestras por frame DMA
+
+    esp_err_t err = adc_continuous_new_handle(&hdlCfg, &handle);
+    if (err != ESP_OK || handle == nullptr) {
+        return false;
+    }
+
+    adc_digi_pattern_config_t pattern = {};
+    pattern.atten = ADC_ATTEN_DB_12;
+    pattern.channel = ADC_CHANNEL_6;  // GPIO7 = ADC1_CHANNEL_6 en ESP32-S3
+    pattern.unit = ADC_UNIT_1;
+    pattern.bit_width = SOC_ADC_DIGI_MAX_BITWIDTH;
+
+    adc_continuous_config_t digCfg = {};
+    digCfg.pattern_num = 1;
+    digCfg.adc_pattern = &pattern;
+    digCfg.sample_freq_hz = TRACE_RATE_HZ;
+    digCfg.conv_mode = ADC_CONV_SINGLE_UNIT_1;
+    digCfg.format = ADC_DIGI_OUTPUT_FORMAT_TYPE2;
+
+    err = adc_continuous_config(handle, &digCfg);
+    if (err == ESP_OK) {
+        err = adc_continuous_start(handle);
+    }
+    if (err == ESP_OK) {
+        const uint32_t shotStart = micros();
+        transmitBurst(txCycles);
+        while ((uint32_t)(micros() - shotStart) < CAPTURE_WAIT_US) {
+            esp_rom_delay_us(10);
+        }
+        adc_continuous_stop(handle);
+        err = adc_continuous_read(handle, dmaData, sizeof(dmaData), &bytesRead, 25);
+    }
+    adc_continuous_deinit(handle);
+#else
     adc_digi_init_config_t init = {};
     init.max_store_buf_size = TRACE_DMA_BYTES;
     init.conv_num_each_intr = 128;  // 32 muestras por interrupcion DMA
@@ -96,9 +144,6 @@ bool captureRawShot(uint8_t txCycles, uint16_t *outSamples, int expectedSamples)
         return false;
     }
 
-    static uint8_t dmaData[TRACE_DMA_BYTES];
-    uint32_t bytesRead = 0;
-
     err = adc_digi_start();
     if (err == ESP_OK) {
         const uint32_t shotStart = micros();
@@ -110,6 +155,7 @@ bool captureRawShot(uint8_t txCycles, uint16_t *outSamples, int expectedSamples)
         err = adc_digi_read_bytes(dmaData, sizeof(dmaData), &bytesRead, 25);
     }
     adc_digi_deinitialize();
+#endif
 
     if (err != ESP_OK) return false;
 
